@@ -46,6 +46,34 @@ npm run build
 npm run preview
 ```
 
+## 🌐 GitHub Pages 部署
+
+### 自动部署（推荐）
+
+1. **推送代码到GitHub**
+   ```bash
+   git remote add origin https://github.com/[您的用户名]/taoJson.git
+   git branch -M main
+   git push -u origin main
+   ```
+
+2. **启用GitHub Pages**
+   - 进入GitHub仓库设置
+   - 找到"Pages"选项
+   - 选择"GitHub Actions"作为部署源
+
+3. **自动部署**
+   - 每次推送到main分支时，GitHub Actions会自动构建并部署
+   - 部署完成后，您的网站将可通过 `https://[用户名].github.io/taoJson/` 访问
+
+### 手动部署
+
+如果需要手动部署，可以使用提供的脚本：
+
+```bash
+./deploy.sh
+```
+
 ## 🎯 使用方法
 
 1. **输入JSON**: 在左侧文本框中输入JSON数据
@@ -58,17 +86,26 @@ npm run preview
 ## 🏗️ 项目结构
 
 ```
-src/
-├── components/          # React组件
-│   ├── JsonInput.tsx   # JSON输入组件
-│   ├── JsonViewer.tsx  # JSON可视化组件
-│   └── ErrorDisplay.tsx # 错误显示组件
-├── hooks/              # 自定义Hooks
-│   ├── useJsonParser.ts # JSON解析逻辑
-│   └── useUrlState.ts  # URL状态管理
-├── App.tsx             # 主应用组件
-├── main.tsx            # 应用入口点
-└── index.css           # 全局样式
+taoJson/
+├── src/
+│   ├── components/          # React组件
+│   │   ├── JsonInput.tsx   # JSON输入组件
+│   │   ├── JsonViewer.tsx  # JSON可视化组件
+│   │   └── ErrorDisplay.tsx # 错误显示组件
+│   ├── hooks/               # 自定义Hooks
+│   │   ├── useJsonParser.ts # JSON解析逻辑
+│   │   └── useUrlState.ts   # URL状态管理
+│   ├── App.tsx              # 主应用组件
+│   ├── main.tsx             # 应用入口
+│   └── index.css            # 全局样式
+├── public/                  # 静态资源
+├── dist/                    # 构建输出目录
+├── .github/workflows/       # GitHub Actions工作流
+├── deploy.sh                # 手动部署脚本
+├── package.json             # 项目配置
+├── vite.config.ts           # Vite配置
+├── tailwind.config.js       # Tailwind配置
+└── postcss.config.js        # PostCSS配置
 ```
 
 ## 🔧 核心设计原则
