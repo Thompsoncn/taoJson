@@ -4,6 +4,8 @@ export interface JsonParseResult {
   data: any;
   isValid: boolean;
   error: string | null;
+  errorLine?: number;
+  errorPosition?: string;
   formatted: string;
 }
 
@@ -39,10 +41,55 @@ export const useJsonParser = () => {
       });
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : '未知解析错误';
+      
+      // 检测错误行号和位置
+      let errorLine = 1;
+      let errorPosition = "未知位置";
+      
+      try {
+        const lines = input.split('\n');
+        let currentPos = 0;
+        
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const testInput = lines.slice(0, i + 1).join('\n');
+          
+          try {
+            JSON.parse(testInput);
+            currentPos += line.length + 1; // +1 for newline
+          } catch (parseError) {
+            errorLine = i + 1;
+            
+            // 尝试确定更具体的位置
+            try {
+              // 测试当前行的不同位置
+              for (let j = 0; j < line.length; j++) {
+                const partialLine = line.substring(0, j + 1);
+                const testPartial = lines.slice(0, i).join('\n') + '\n' + partialLine;
+                try {
+                  JSON.parse(testPartial);
+                } catch {
+                  errorPosition = `第${j + 1}个字符`;
+                  break;
+                }
+              }
+            } catch {
+              errorPosition = "行首";
+            }
+            break;
+          }
+        }
+      } catch {
+        errorLine = 1;
+        errorPosition = "开始位置";
+      }
+      
       setParseResult({
         data: null,
         isValid: false,
         error: errorMessage,
+        errorLine,
+        errorPosition,
         formatted: ''
       });
     }
@@ -59,6 +106,8 @@ export const useJsonParser = () => {
       data: null,
       isValid: false,
       error: null,
+      errorLine: undefined,
+      errorPosition: undefined,
       formatted: ''
     });
   }, []);
